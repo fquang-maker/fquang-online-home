@@ -10,26 +10,71 @@
   html,body{margin:0;height:100%}
   body{
     display:flex;align-items:center;justify-content:center;
-    min-height:100dvh;padding:24px;
-    background:linear-gradient(160deg,#0f2a43 0%,#14507e 55%,#1b7f8e 100%);
+    min-height:100dvh;padding:24px;overflow:hidden;position:relative;
     font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-    text-align:center;
+    text-align:center;color:#fff;
+    background:linear-gradient(130deg,#0b2239,#14507e,#1b7f8e,#5b4b9e,#0b2239);
+    background-size:300% 300%;
+    animation:bgShift 22s ease-in-out infinite;
+  }
+  @keyframes bgShift{
+    0%,100%{background-position:0% 40%}
+    50%{background-position:100% 60%}
+  }
+  /* bong bóng / quầng sáng trôi nhẹ */
+  .orb{position:absolute;border-radius:50%;filter:blur(2px);pointer-events:none;
+    background:radial-gradient(circle at 35% 35%,rgba(255,255,255,.55),rgba(255,255,255,.05) 65%);
+    animation:floatUp linear infinite}
+  @keyframes floatUp{
+    0%{transform:translateY(12vh) translateX(0);opacity:0}
+    12%{opacity:.85}
+    88%{opacity:.7}
+    100%{transform:translateY(-112vh) translateX(4vw);opacity:0}
+  }
+  /* ký hiệu code mờ trôi */
+  .code{position:absolute;font-family:ui-monospace,Menlo,Consolas,monospace;
+    color:rgba(255,255,255,.16);pointer-events:none;user-select:none;
+    animation:drift ease-in-out infinite alternate}
+  @keyframes drift{
+    from{transform:translateY(-14px) rotate(-4deg)}
+    to{transform:translateY(16px) rotate(4deg)}
   }
   .banner{
-    max-width:880px;width:100%;
+    position:relative;z-index:2;max-width:880px;width:100%;
     padding:clamp(36px,8vw,72px) clamp(20px,6vw,64px);
-    border:1px solid rgba(255,255,255,.28);
-    border-radius:24px;
+    border:1px solid rgba(255,255,255,.28);border-radius:24px;
     background:rgba(255,255,255,.08);
     box-shadow:0 24px 60px rgba(0,0,0,.28);
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+    animation:riseIn 1.1s cubic-bezier(.2,.8,.25,1) both,
+              sway 7s ease-in-out 1.2s infinite alternate;
   }
+  @keyframes riseIn{from{opacity:0;transform:translateY(34px) scale(.97)}to{opacity:1;transform:none}}
+  @keyframes sway{from{transform:translateY(-5px)}to{transform:translateY(5px)}}
   h1{
-    margin:0;color:#fff;font-weight:700;line-height:1.25;
-    font-size:clamp(30px,7vw,56px);letter-spacing:.01em;
+    margin:0;font-weight:800;line-height:1.28;letter-spacing:.01em;
+    font-size:clamp(30px,7vw,56px);
+    background:linear-gradient(92deg,#fff 15%,#9be7ff 38%,#ffd98a 55%,#ffb3d9 72%,#fff 90%);
+    background-size:220% 100%;
+    -webkit-background-clip:text;background-clip:text;
+    -webkit-text-fill-color:transparent;color:transparent;
+    animation:shine 6s linear infinite;
   }
+  @keyframes shine{from{background-position:110% 0}to{background-position:-110% 0}}
   .domain{
-    margin-top:22px;color:rgba(255,255,255,.72);
+    margin-top:24px;color:rgba(255,255,255,.8);
+    font-family:ui-monospace,Menlo,Consolas,monospace;
     font-size:clamp(14px,3.4vw,17px);letter-spacing:.14em;
+    animation:fadeIn 1.4s ease .7s both;
+  }
+  .domain::after{
+    content:"▌";margin-left:6px;color:#9be7ff;
+    animation:blink 1.05s steps(1) infinite;
+  }
+  @keyframes blink{0%,55%{opacity:1}56%,100%{opacity:0}}
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important}
   }
 </style>
 </head>
@@ -38,5 +83,32 @@
     <h1>Vài sản phẩm Vibecoding vui vui của Quang</h1>
     <div class="domain">fquang.online</div>
   </main>
+<script>
+  // Bong bóng và ký hiệu code sinh ngẫu nhiên, nhẹ cho điện thoại
+  (function(){
+    var symbols=["</>","{ }",";","=>","()","#","/*","*/","&&","[]"];
+    var i,el,size;
+    for(i=0;i<16;i++){
+      el=document.createElement("div");el.className="orb";
+      size=10+Math.random()*54;
+      el.style.width=el.style.height=size+"px";
+      el.style.left=(Math.random()*96)+"vw";
+      el.style.bottom="-12vh";
+      el.style.animationDuration=(13+Math.random()*16)+"s";
+      el.style.animationDelay=(-Math.random()*24)+"s";
+      document.body.appendChild(el);
+    }
+    for(i=0;i<9;i++){
+      el=document.createElement("div");el.className="code";
+      el.textContent=symbols[i%symbols.length];
+      el.style.left=(4+Math.random()*90)+"vw";
+      el.style.top=(4+Math.random()*88)+"vh";
+      el.style.fontSize=(15+Math.random()*26)+"px";
+      el.style.animationDuration=(4.5+Math.random()*4)+"s";
+      el.style.animationDelay=(-Math.random()*5)+"s";
+      document.body.appendChild(el);
+    }
+  })();
+</script>
 </body>
 </html>
